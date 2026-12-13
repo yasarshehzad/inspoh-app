@@ -10,7 +10,7 @@ Uses Playwright's cached headless Chromium (~/Library/Caches/ms-playwright) in a
 fresh, cookie-less context. It never opens or reads your own browser profiles.
 
     python3 lite/capture.py --pending            # items without a preview yet
-    python3 lite/capture.py --tag "Tab review 2026-12-10"
+    python3 lite/capture.py --tag "Motion references"
     python3 lite/capture.py --board 12 --force   # recapture one board
     python3 lite/capture.py --ids 5,9,14 --force
     python3 lite/capture.py --x-media            # download X post images only

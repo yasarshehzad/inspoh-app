@@ -1,46 +1,62 @@
 # Inspoh
 
-**A private, local library for everything you save for inspiration.** Links, X bookmarks, tools, sites and motion references go into one searchable place on your own computer, with live previews, boards and a search your AI assistant can use.
+**Find the good stuff you saved.**
 
-No account, no cloud, no tracking. One Python file serves it at `http://127.0.0.1:3434`, and your library is a single SQLite file you own.
+Inspoh is a free, open-source library for creative references. Save a link or
+bring in your X bookmarks, organise them into boards, and revisit them through
+screenshots and short motion previews. Your library lives on your computer.
 
-## What it does
+![Inspoh showing six fictional creative references, including three live previews](docs/library-demo.png)
 
-- **Save anything.** Paste links, bulk-add a list or connect the Chrome extension. Your X bookmarks sync in the background.
-- **See it, don't just list it.** Inspoh captures a still of every page. When a page moves (video, canvas, animation), it records a short silent clip, so you can browse motion work as motion.
-- **Find it again.** Full-text search covers titles, notes, tags and post text. Boards group things, tags cut across boards, and a review queue helps you sort new saves.
-- **Ask your AI.** A read-only MCP server lets Claude, Codex and other MCP clients search your library before they search the web ("find that pricing page I saved").
-- **On your Mac.** An optional native app has its own Dock icon. A desktop widget (small to extra large) shows recent saves, live previews or any board, with paging and shuffle.
-- **On your phone (optional).** Reach it privately from your own devices through Tailscale Serve. It is never exposed to the internet.
+## What you can do
+
+- **Browse by sight.** See how a site looked when you captured it. On pages with
+  supported animation or video, browse a short, silent clip.
+- **Find a reference again.** Search titles, notes, tags and saved post text.
+  Use boards to collect references and the review queue to sort new saves.
+- **Bring in your X bookmarks.** Pair the optional Chrome extension to import
+  bookmarks from your signed-in browser session.
+- **Search from an AI assistant.** Connect the optional read-only MCP tool when
+  you want an assistant to look up something you saved.
+- **Keep a board on your Mac desktop.** The optional macOS widget can show
+  recent saves, live previews or a board, with paging and shuffle.
 
 ## Quick start
 
-Needs Python 3.9+ with SQLite FTS5 (the macOS system Python has it).
+The browser app needs Python 3.9 or newer with SQLite FTS5. The preview tools,
+Chrome extension and Mac app are optional.
+
+Clone this repository using the green **Code** button, then run this from the
+repository directory.
 
 ```sh
-git clone <this repo> inspoh && cd inspoh
-python3 lite/server.py            # open http://127.0.0.1:3434
+python3 lite/server.py
 ```
 
-On macOS, install it as a login item so it is always running:
+Open [Inspoh on localhost](http://127.0.0.1:3434), then paste a URL into **Paste a link to save** and choose **Save**. No Inspoh account is required.
+
+On macOS, run `lite/install.sh` if you want the server to start at login.
+Run `lite/install.sh uninstall` to remove the login item and keep your library.
+
+Your database and preview files are stored in
+`~/Library/Application Support/Inspoh Lite` by default. Set
+`INSPOH_LITE_DIR` before starting the server to use a separate library.
+
+## Capture previews on macOS
+
+Install Node.js 18 or newer, FFmpeg and WebP tools (on macOS with Homebrew,
+`brew install ffmpeg webp`). Then install Playwright's Chromium and run the
+capture command from the repository.
 
 ```sh
-lite/install.sh                   # installs and starts it; lite/install.sh uninstall removes it
+npx playwright install chromium
+python3 lite/capture.py --pending
 ```
 
-Your library lives in `~/Library/Application Support/Inspoh Lite` (set `INSPOH_LITE_DIR` to change it).
-
-## Previews
-
-Previews are captured on demand, never in the background. You need Node 18+ and Playwright's Chromium (`npx playwright install chromium`).
-
-```sh
-python3 lite/capture.py --pending        # everything without a preview yet
-python3 lite/capture.py --board 3        # one board
-python3 lite/capture.py --x-media        # images from saved X posts
-```
-
-Capture uses a fresh, cookie-less headless browser. It never opens your own browser profiles, and it skips pages that only show a sign-in wall.
+Capture is on demand. It opens saved pages in a fresh browser context without
+your browser's cookies. Some pages produce a still image, and supported moving
+pages can also produce a silent clip. Sign-in walls and unsupported pages can
+appear as text cards.
 
 ## X bookmarks
 
@@ -56,7 +72,9 @@ The server exposes four tools: `search_inspoh`, `list_boards`, `get_item` and `r
 
 ## Mac app and widget
 
-Needs Xcode and `brew install xcodegen`. See [mac/README.md](mac/README.md).
+The Mac app and widget are available as a developer build for macOS 15 or
+later. The build requires Xcode, XcodeGen and your Apple development team.
+See [mac/README.md](mac/README.md).
 
 ```sh
 echo YOUR_TEAM_ID > mac/.team && mac/build.sh
@@ -78,7 +96,10 @@ Only the logins you list get in, and only through Tailscale Serve on your tailne
 - It listens on loopback only. Requests must carry a localhost `Host` header (or pass the Tailscale check above).
 - Writes need a CSRF header and a same-origin check.
 - The extension token is stored only as a SHA-256 hash.
-- There are no analytics, no telemetry and no outbound calls apart from the preview captures you run.
+- The app has no analytics or telemetry. It can look up a saved page’s title,
+  load or download preview media, and visit saved pages when you open them or
+  run capture. If you connect an AI client, its own data policy applies to the
+  information it receives through MCP.
 
 ## Tests
 

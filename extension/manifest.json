@@ -1,0 +1,64 @@
+{
+  "manifest_version": 3,
+  "name": "Inspoh X Bookmarks",
+  "description": "Sync your X bookmarks to your local Inspoh library by reading the bookmark data X loads in your own signed-in tab.",
+  "version": "0.3.0",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://x.com/*",
+    "https://www.x.com/*",
+    "http://127.0.0.1:3434/*",
+    "http://localhost:3434/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Inspoh X Bookmarks",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://www.x.com/*"
+      ],
+      "js": [
+        "x-history.js",
+        "x-observer.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://www.x.com/*"
+      ],
+      "js": [
+        "x-utils.js",
+        "x-history.js",
+        "content-x.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "http://127.0.0.1:3434/*",
+        "http://localhost:3434/*"
+      ],
+      "js": [
+        "content-inspoh.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA6WbWh1eW0JRRaBNanriFzSAd7uf0yh9mWOReYwVrAGa6kWSnop26kvHWF0NEc7aQl1g4SAdYAjCVXmV7ZuCSXgiATVwTS5B87+s8sXxzwKueGlNlMB3sPLY0yIMRl+BeGgbS83vi4Xwub8D0iRZ0A6dJnkXwGTJPpVUP2wlCXWRCGuLxQ8ZFYO6ZMnKkCJaY4HHpE5eJ5TWjEGrVuePCe8a4aJLGDHwJoTxoF2LwnUCVB2vFSmyvxBz/do+xCiCmEg9qGkCG6APc5Vp2fTaxg3iLLvFYQDUPewHSP156McWvEe+WZiyLlTDrBRI2n/CNURResecjAsPkUF2i59q6JwIDAQAB"
+}

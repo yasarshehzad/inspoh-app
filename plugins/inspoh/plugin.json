@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "inspoh",
+  "version": "0.1.2",
+  "description": "Search and reference links, X bookmarks, notes, tags and inspiration boards stored in Inspoh.",
+  "author": {
+    "name": "Inspoh contributors"
+  },
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Inspoh",
+        "shortDescription": "Search saved inspiration",
+        "longDescription": "Connects compatible AI clients to a private, local, read-only view of the user's Inspoh library.",
+        "developerName": "Inspoh contributors",
+        "category": "Productivity",
+        "capabilities": [
+          "Read"
+        ],
+        "defaultPrompt": "Find the most relevant saved references in Inspoh."
+      }
+    }
+  }
+}

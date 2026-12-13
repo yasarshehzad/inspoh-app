@@ -1,0 +1,6 @@
+interface:
+  display_name: Inspoh
+  short_description: Search saved inspiration
+  default_prompt: Find relevant saved references and ideas in Inspoh.
+policy:
+  allow_implicit_invocation: true

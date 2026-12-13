@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.pyc
+mac/build/
+mac/InspohMac.xcodeproj/
+mac/.team
+*.db
+*.db-*
+media/
+.env

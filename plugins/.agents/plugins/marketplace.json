@@ -1,0 +1,19 @@
+{
+  "name": "inspoh-local",
+  "interface": {
+    "displayName": "Inspoh Local"
+  },
+  "plugins": [
+    {
+      "name": "inspoh",
+      "source": {
+        "source": "local",
+        "path": "./inspoh"
+      },
+      "policy": {
+        "installation": "AVAILABLE"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

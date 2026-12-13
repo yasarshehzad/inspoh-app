@@ -1,0 +1,56 @@
+name: InspohMac
+options:
+  bundleIdPrefix: app.inspoh
+  deploymentTarget:
+    macOS: "15.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: ${INSPOH_DEVELOPMENT_TEAM}
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Inspoh:
+    type: application
+    platform: macOS
+    sources: [App, Shared]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleName: Inspoh
+        CFBundleDisplayName: Inspoh
+        LSApplicationCategoryType: public.app-category.productivity
+        NSAppTransportSecurity: { NSAllowsLocalNetworking: true }
+        CFBundleURLTypes:
+          - CFBundleURLName: app.inspoh.mac
+            CFBundleURLSchemes: [inspoh]
+    entitlements:
+      path: App/Inspoh.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.inspoh.mac
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - target: InspohWidget
+  InspohWidget:
+    type: app-extension
+    platform: macOS
+    sources: [Widget, Shared]
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Inspoh
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+        NSAppTransportSecurity: { NSAllowsLocalNetworking: true }
+    entitlements:
+      path: Widget/InspohWidget.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.inspoh.mac.widget

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Inspoh</title>
+  <meta name="description" content="Your private inspiration library.">
+  <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Inspoh">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#/" aria-label="Inspoh home">inspoh<span>.</span></a>
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search everything" autocomplete="off" spellcheck="false" aria-label="Search">
+      <kbd>/</kbd>
+    </label>
+    <form id="save" class="save" autocomplete="off">
+      <input id="saveUrl" type="url" placeholder="Paste a link to save" aria-label="Link to save" required>
+      <button type="submit" aria-label="Save link">Save</button>
+    </form>
+    <button id="xButton" class="ghost xbtn" type="button" title="X bookmarks sync">X sync</button>
+  </header>
+
+  <nav class="filters" id="filters" aria-label="Library filters">
+    <a href="#/" data-route="home">Boards</a>
+    <a href="#/all" data-route="all">All items <span id="countAll"></span></a>
+    <a href="#/review" data-route="review">Needs review <span id="countReview"></span></a>
+    <a href="#/live" data-route="live">Live previews <span id="countLive"></span></a>
+    <a href="#/x" data-route="x">X posts <span id="countX"></span></a>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <section id="home" hidden>
+      <div class="section-head"><h1>Boards</h1><button id="newBoard" class="ghost" type="button">New board</button></div>
+      <div id="boards" class="boards"></div>
+    </section>
+    <section id="list" hidden>
+      <div class="section-head">
+        <div>
+          <a id="back" class="back" href="#/">← Boards</a>
+          <h1 id="listTitle"></h1>
+          <p id="listInfo" class="muted"></p>
+        </div>
+        <div class="head-actions">
+          <select id="sort" aria-label="Sort">
+            <option value="saved">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="updated">Recently edited</option>
+          </select>
+          <button id="selectToggle" class="ghost" type="button" aria-pressed="false">Select</button>
+          <button id="boardMenu" class="ghost" type="button" hidden>Rename</button>
+          <button id="boardDelete" class="ghost danger" type="button" hidden>Delete board</button>
+        </div>
+      </div>
+      <div id="grid" class="grid"></div>
+      <p id="empty" class="empty" hidden></p>
+      <div id="more" class="more" aria-hidden="true"></div>
+    </section>
+  </main>
+
+  <dialog id="detail" aria-labelledby="dTitleLabel">
+    <form method="dialog" class="detail" id="detailForm">
+      <div class="preview" id="dPreview"></div>
+      <div class="fields">
+        <div class="fields-head">
+          <a id="dOpen" class="open" target="_blank" rel="noopener noreferrer">Open original ↗</a>
+          <button class="icon-btn" value="close" aria-label="Close">✕</button>
+        </div>
+        <label id="dTitleLabel">Title<input id="dTitle" maxlength="1000"></label>
+        <p id="dMeta" class="muted small"></p>
+        <p id="dBody" class="body"></p>
+        <label>Note<textarea id="dNote" rows="4" maxlength="20000"></textarea></label>
+        <label>Tags <span class="muted small">comma separated</span><input id="dTags"></label>
+        <fieldset><legend>Boards</legend><div id="dBoards" class="board-picks"></div></fieldset>
+        <label class="check"><input type="checkbox" id="dReview"> Needs review</label>
+        <div class="actions">
+          <button type="button" id="dDelete" class="ghost danger">Delete</button>
+          <span class="spacer"></span>
+          <span id="dStatus" class="muted small" role="status"></span>
+          <button type="button" id="dSave" class="primary">Save</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="xDialog" aria-labelledby="xTitle">
+    <form method="dialog" class="xpanel">
+      <div class="fields-head"><h2 id="xTitle">X bookmarks</h2><button class="icon-btn" value="close" aria-label="Close">✕</button></div>
+      <p id="xState" class="muted"></p>
+      <p class="small muted">The Inspoh Chrome extension reads the bookmarks X shows in your own signed-in Chrome tab and sends them here over this Mac only. It checks once a day and when Chrome starts.</p>
+      <div class="actions">
+        <button type="button" id="xPair" class="ghost">Create pairing code</button>
+        <button type="button" id="xSync" class="primary">Sync now</button>
+      </div>
+      <p id="xCode" class="code" hidden></p>
+      <p id="xMsg" class="small muted" role="status"></p>
+    </form>
+  </dialog>
+
+  <div id="selBar" class="selbar" role="toolbar" aria-label="Selected items" hidden>
+    <span id="selCount" class="sel-count" aria-live="polite"></span>
+    <button id="selAll" class="ghost" type="button">Select all</button>
+    <span class="spacer"></span>
+    <button id="selMove" class="ghost" type="button">Move to…</button>
+    <button id="selAdd" class="ghost" type="button">Add to board…</button>
+    <button id="selRemove" class="ghost" type="button">Remove from board</button>
+    <button id="selDelete" class="ghost danger" type="button">Delete</button>
+    <button id="selDone" class="icon-btn" type="button" aria-label="Clear selection">✕</button>
+  </div>
+
+  <dialog id="boardDelDialog" aria-labelledby="bdTitle">
+    <form method="dialog" class="xpanel">
+      <div class="fields-head"><h2 id="bdTitle">Delete board</h2><button class="icon-btn" value="close" aria-label="Close">✕</button></div>
+      <div id="bdStep1" class="choices">
+        <button type="button" id="bdBoardOnly" class="choice">
+          <b>Delete the board only</b>
+          <span id="bdKeepText" class="muted small"></span>
+        </button>
+        <button type="button" id="bdEverything" class="choice danger-choice">
+          <b>Delete the board and everything in it</b>
+          <span id="bdAllText" class="muted small"></span>
+        </button>
+      </div>
+      <div id="bdStep2" hidden>
+        <p id="bdWarn" class="warn"></p>
+        <label class="type-confirm"><span>Type <b>DELETE</b> to confirm</span>
+          <input id="bdType" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="bdWarn">
+        </label>
+        <div class="actions">
+          <button type="button" id="bdBack" class="ghost">Back</button>
+          <span class="spacer"></span>
+          <button type="button" id="bdConfirm" class="primary danger-fill" disabled></button>
+        </div>
+      </div>
+      <p id="bdMsg" class="small muted" role="status"></p>
+    </form>
+  </dialog>
+
+  <dialog id="pickDialog" aria-labelledby="pdTitle">
+    <form method="dialog" class="xpanel">
+      <div class="fields-head"><h2 id="pdTitle"></h2><button class="icon-btn" value="close" aria-label="Close">✕</button></div>
+      <input id="pdFilter" type="search" placeholder="Find a board" aria-label="Find a board" autocomplete="off">
+      <div id="pdList" class="pick-list"></div>
+      <div class="new-board">
+        <input id="pdNew" placeholder="Or name a new board" aria-label="New board name" maxlength="100">
+        <button type="button" id="pdCreate" class="ghost">Create and use</button>
+      </div>
+      <p id="pdMsg" class="small muted" role="status"></p>
+    </form>
+  </dialog>
+
+  <dialog id="bulkDelDialog" aria-labelledby="bxTitle">
+    <form method="dialog" class="xpanel">
+      <div class="fields-head"><h2 id="bxTitle"></h2><button class="icon-btn" value="close" aria-label="Close">✕</button></div>
+      <p class="muted">They are removed from every board, with their notes and previews. This can’t be undone.</p>
+      <label id="bxTypeWrap" class="type-confirm"><span>Type <b>DELETE</b> to confirm</span><input id="bxType" autocomplete="off" spellcheck="false"></label>
+      <div class="actions">
+        <span class="spacer"></span>
+        <button class="ghost" value="close">Cancel</button>
+        <button type="button" id="bxConfirm" class="primary danger-fill"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

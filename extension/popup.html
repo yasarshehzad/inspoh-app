@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Inspoh X Bookmarks</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header><span class="wordmark">inspoh<span>.</span></span><span class="product">X bookmarks</span></header>
+  <main>
+    <p id="loading" class="status">Checking the local connection…</p>
+    <section id="pairView" hidden aria-labelledby="pairTitle">
+      <h1 id="pairTitle">Connect to Inspoh</h1>
+      <p>Open Inspoh → X bookmarks → Connect Chrome, then paste its one-time code here.</p>
+      <form id="pairForm">
+        <label for="pairCode">Pairing code</label>
+        <input id="pairCode" name="code" inputmode="text" autocomplete="one-time-code" maxlength="9" placeholder="ABCD-EFGH" required>
+        <button type="submit">Pair with Inspoh</button>
+      </form>
+    </section>
+    <section id="connectedView" hidden aria-labelledby="connectedTitle">
+      <div class="title-row"><h1 id="connectedTitle">Local connection</h1><span id="stateBadge">Connected</span></div>
+      <dl>
+        <div><dt>Last successful sync</dt><dd id="lastSync">Never</dd></div>
+        <div><dt>Imported automatically</dt><dd id="imported">0</dd></div>
+        <div><dt>Automatic checks</dt><dd id="automaticStatus">Once a day and when Chrome starts</dd></div>
+      </dl>
+      <button id="syncNow" class="primary" type="button">Sync now</button>
+      <button id="syncAll" type="button">Run a full rescan</button>
+      <button id="disconnect" class="quiet" type="button">Disconnect</button>
+    </section>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <details><summary>Privacy and limits</summary><p>On X bookmark pages it reads the bookmark posts X loads in your own signed-in tab (the visible cards and X&#39;s own bookmark responses) and sends them only to Inspoh on this Mac. Passwords, cookies and request headers are never accessed. Sync pauses when X, Chrome or the local Inspoh app is unavailable.</p></details>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
